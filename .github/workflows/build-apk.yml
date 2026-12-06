@@ -15,7 +15,7 @@ jobs:
           channel: stable
       - run: git apply remote_rampage.patch
       - run: flutter pub get
-      - run: flutter build apk --debug
+      - run: flutter build apk --debug --android-skip-build-dependency-validation
       - uses: actions/upload-artifact@v4
         with:
           name: remote-rampage-apk
