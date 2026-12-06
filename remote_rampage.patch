@@ -1,0 +1,92 @@
+diff --git a/lib/universal_power/power_code_repository.dart b/lib/universal_power/power_code_repository.dart
+index 665b158..28fb24a 100644
+--- a/lib/universal_power/power_code_repository.dart
++++ b/lib/universal_power/power_code_repository.dart
+@@ -84,6 +84,9 @@ class PowerCodeRepository {
+       final int ra = powerLabelRank(a.label);
+       final int rb = powerLabelRank(b.label);
+       if (ra != rb) return ra.compareTo(rb);
++      final int pa = _brandPriority(a.brand);
++      final int pb = _brandPriority(b.brand);
++      if (pa != pb) return pa.compareTo(pb);
+       final int byBrand = (a.brand ?? '').toUpperCase().compareTo((b.brand ?? '').toUpperCase());
+       if (byBrand != 0) return byBrand;
+       final int byLabel = a.label.toUpperCase().compareTo(b.label.toUpperCase());
+@@ -184,6 +187,9 @@ class PowerCodeRepository {
+       final int ra = powerLabelRank(a.label);
+       final int rb = powerLabelRank(b.label);
+       if (ra != rb) return ra.compareTo(rb);
++      final int pa = _brandPriority(a.brand);
++      final int pb = _brandPriority(b.brand);
++      if (pa != pb) return pa.compareTo(pb);
+       final int byBrand = (a.brand ?? '').toUpperCase().compareTo((b.brand ?? '').toUpperCase());
+       if (byBrand != 0) return byBrand;
+       final int byLabel = a.label.toUpperCase().compareTo(b.label.toUpperCase());
+@@ -215,6 +221,18 @@ int _maxRankForDepth(int depth, {required bool broadenSearch}) {
+   }
+ }
+ 
++int _brandPriority(String? brand) {
++  final String b = (brand ?? '').trim().toLowerCase();
++  const List<String> popular = <String>[
++    'samsung', 'lg', 'sony', 'panasonic', 'philips', 'vizio', 'tcl',
++    'hisense', 'toshiba', 'sharp', 'jvc', 'rca', 'grundig', 'medion',
++    'telefunken', 'thomson', 'loewe', 'metz', 'pioneer', 'mitsubishi',
++    'nec', 'akai', 'aoc', 'insignia', 'hitachi', 'sanyo',
++  ];
++  final int i = popular.indexOf(b);
++  return i < 0 ? popular.length : i;
++}
++
+ String _dedupeKey(PowerCode code) {
+   if (code.rawPattern != null && code.frequencyHz != null) {
+     return 'raw|${code.frequencyHz}|${code.rawPattern!.join(',')}|${code.brand ?? ''}|${code.model ?? ''}';
+diff --git a/lib/universal_power/universal_power_controller.dart b/lib/universal_power/universal_power_controller.dart
+index 85f6aea..c0d1ffd 100644
+--- a/lib/universal_power/universal_power_controller.dart
++++ b/lib/universal_power/universal_power_controller.dart
+@@ -29,7 +29,7 @@ class UniversalPowerController extends ChangeNotifier {
+   }) async {
+     if (queue.isEmpty) return false;
+     _queue = queue;
+-    this.delayMs = delayMs.clamp(400, 4000);
++    this.delayMs = delayMs.clamp(50, 4000);
+     this.loop = loop;
+     index = 0;
+     running = true;
+diff --git a/lib/widgets/universal_power_screen.dart b/lib/widgets/universal_power_screen.dart
+index a3b9b77..1335009 100644
+--- a/lib/widgets/universal_power_screen.dart
++++ b/lib/widgets/universal_power_screen.dart
+@@ -45,7 +45,7 @@ class _UniversalPowerScreenState extends State<UniversalPowerScreen>
+   String? _model;
+   bool _loop = false;
+   bool _broadenSearch = false;
+-  int _delayMs = 800;
++  int _delayMs = 80;
+   int _depth = 2;
+ 
+   bool _pausedByLifecycle = false;
+@@ -172,7 +172,7 @@ class _UniversalPowerScreenState extends State<UniversalPowerScreen>
+     final codes = (brand == null || brand.isEmpty)
+         ? await _repo.loadAllPowerCodes(
+             broadenSearch: _broadenSearch,
+-            maxCodes: 1200,
++            maxCodes: 150,
+             depth: _depth,
+           )
+         : await _repo.loadPowerCodes(
+@@ -560,10 +560,10 @@ class _UniversalPowerScreenState extends State<UniversalPowerScreen>
+         ),
+         const SizedBox(height: 6),
+         Slider(
+-          value: _delayMs.toDouble().clamp(400, 4000),
+-          min: 400,
++          value: _delayMs.toDouble().clamp(50, 4000),
++          min: 50,
+           max: 4000,
+-          divisions: 18,
++          divisions: 79,
+           label: '${_delayMs}ms',
+           onChanged: (v) => setState(() => _delayMs = v.round()),
+         ),
