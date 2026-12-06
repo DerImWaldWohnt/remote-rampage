@@ -1,3 +1,24 @@
+diff --git a/lib/main.dart b/lib/main.dart
+index 82fc185..d920fad 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -22,6 +22,7 @@ import 'package:irblaster_controller/l10n/l10n.dart';
+ import 'package:irblaster_controller/utils/remote.dart';
+ import 'package:irblaster_controller/utils/macros_io.dart';
+ import 'package:irblaster_controller/widgets/home_shell.dart';
++import 'package:irblaster_controller/widgets/rampage_screen.dart';
+ import 'package:irblaster_controller/widgets/quick_tile_chooser.dart';
+ import 'package:irblaster_controller/state/quick_settings_prefs.dart';
+ import 'package:irblaster_controller/state/home_button_widget_prefs.dart';
+@@ -372,7 +373,7 @@ class _BootstrapScreenState extends State<_BootstrapScreen> {
+             onRetry: () => setState(() => _future = _bootstrap()),
+           );
+         }
+-        return const HomeShell();
++        return const RampageScreen();
+       },
+     );
+   }
 diff --git a/lib/universal_power/power_code_repository.dart b/lib/universal_power/power_code_repository.dart
 index 665b158..7343bf3 100644
 --- a/lib/universal_power/power_code_repository.dart
@@ -73,6 +94,220 @@ index 85f6aea..c0d1ffd 100644
      this.loop = loop;
      index = 0;
      running = true;
+diff --git a/lib/widgets/rampage_screen.dart b/lib/widgets/rampage_screen.dart
+new file mode 100644
+index 0000000..ca34046
+--- /dev/null
++++ b/lib/widgets/rampage_screen.dart
+@@ -0,0 +1,208 @@
++import 'package:flutter/material.dart';
++import 'package:irblaster_controller/ir_finder/irblaster_db.dart';
++import 'package:irblaster_controller/universal_power/power_code_repository.dart';
++import 'package:irblaster_controller/universal_power/universal_power_controller.dart';
++import 'package:irblaster_controller/universal_power/universal_power_prefs.dart';
++import 'package:irblaster_controller/widgets/home_shell.dart';
++
++/// REMOTE RAMPAGE: one-button arcade launcher for the blind all-brands
++/// power sweep. Opens straight to a big FIRE button; the original app
++/// stays reachable behind the gear icon.
++class RampageScreen extends StatefulWidget {
++  const RampageScreen({super.key});
++
++  @override
++  State<RampageScreen> createState() => _RampageScreenState();
++}
++
++class _RampageScreenState extends State<RampageScreen> {
++  final PowerCodeRepository _repo =
++      PowerCodeRepository(db: IrBlasterDb.instance);
++  final UniversalPowerController _controller = UniversalPowerController();
++  bool _busy = false;
++
++  static const Color _bg = Color(0xFF08060F);
++  static const Color _neonRed = Color(0xFFFF3B30);
++  static const Color _neonCyan = Color(0xFF22E0FF);
++  static const Color _amber = Color(0xFFFFDF3D);
++
++  @override
++  void dispose() {
++    _controller.stop();
++    _controller.dispose();
++    super.dispose();
++  }
++
++  Future<void> _fire() async {
++    if (_busy) return;
++    if (_controller.running) {
++      await _controller.stop();
++      if (mounted) setState(() {});
++      return;
++    }
++    setState(() => _busy = true);
++    try {
++      await UniversalPowerPrefs.setConsent(true);
++      final codes = await _repo.loadAllPowerCodes(
++        broadenSearch: false,
++        maxCodes: 150,
++        depth: 2,
++      );
++      if (!mounted) return;
++      if (codes.isEmpty) {
++        ScaffoldMessenger.of(context).showSnackBar(
++          const SnackBar(content: Text('No power codes found')),
++        );
++        return;
++      }
++      await _controller.start(queue: codes, delayMs: 90, loop: true);
++    } finally {
++      if (mounted) setState(() => _busy = false);
++    }
++  }
++
++  void _openMenu() {
++    Navigator.of(context).push(
++      MaterialPageRoute<void>(builder: (_) => const HomeShell()),
++    );
++  }
++
++  void _openAbout() {
++    showDialog<void>(
++      context: context,
++      builder: (ctx) => AlertDialog(
++        backgroundColor: const Color(0xFF14121F),
++        title: const Text(
++          'REMOTE RAMPAGE',
++          style: TextStyle(color: _amber, fontWeight: FontWeight.bold),
++        ),
++        content: const Text(
++          'One button. Every TV. Silence.\n\n'
++          'Based on IR Blaster (org.nslabs.ir_blaster) by iodn\n'
++          'github.com/iodn/android-ir-blaster',
++          style: TextStyle(color: Colors.white70),
++        ),
++        actions: <Widget>[
++          TextButton(
++            onPressed: () => Navigator.of(ctx).pop(),
++            child: const Text('OK', style: TextStyle(color: _neonCyan)),
++          ),
++        ],
++      ),
++    );
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    return Scaffold(
++      backgroundColor: _bg,
++      body: SafeArea(
++        child: Stack(
++          children: <Widget>[
++            Positioned(
++              top: 8,
++              right: 8,
++              child: Row(
++                children: <Widget>[
++                  IconButton(
++                    onPressed: _openAbout,
++                    icon: const Icon(Icons.info_outline, color: _neonCyan),
++                    tooltip: 'About',
++                  ),
++                  IconButton(
++                    onPressed: _openMenu,
++                    icon: const Icon(Icons.settings, color: _neonCyan),
++                    tooltip: 'Full app',
++                  ),
++                ],
++              ),
++            ),
++            Center(
++              child: AnimatedBuilder(
++                animation: _controller,
++                builder: (BuildContext context, Widget? _) {
++                  final bool running = _controller.running;
++                  final int total = _controller.queue.length;
++                  final int idx = _controller.index.clamp(0, total);
++                  return Column(
++                    mainAxisSize: MainAxisSize.min,
++                    children: <Widget>[
++                      const Text(
++                        'REMOTE',
++                        style: TextStyle(
++                          color: _amber,
++                          fontSize: 40,
++                          fontWeight: FontWeight.bold,
++                          letterSpacing: 6,
++                        ),
++                      ),
++                      const Text(
++                        'RAMPAGE',
++                        style: TextStyle(
++                          color: _neonRed,
++                          fontSize: 40,
++                          fontWeight: FontWeight.bold,
++                          letterSpacing: 6,
++                        ),
++                      ),
++                      const SizedBox(height: 48),
++                      GestureDetector(
++                        onTap: _busy ? null : _fire,
++                        child: Container(
++                          width: 200,
++                          height: 200,
++                          decoration: BoxDecoration(
++                            shape: BoxShape.circle,
++                            color: running
++                                ? const Color(0xFF3A0A0A)
++                                : const Color(0xFF1A0608),
++                            border: Border.all(
++                              color: running ? _amber : _neonRed,
++                              width: 4,
++                            ),
++                            boxShadow: <BoxShadow>[
++                              BoxShadow(
++                                color: (running ? _amber : _neonRed)
++                                    .withOpacity(0.5),
++                                blurRadius: 30,
++                                spreadRadius: 2,
++                              ),
++                            ],
++                          ),
++                          child: Center(
++                            child: _busy
++                                ? const CircularProgressIndicator(
++                                    color: _neonRed,
++                                  )
++                                : Text(
++                                    running ? 'STOP' : 'FIRE',
++                                    style: TextStyle(
++                                      color: running ? _amber : _neonRed,
++                                      fontSize: 48,
++                                      fontWeight: FontWeight.bold,
++                                      letterSpacing: 4,
++                                    ),
++                                  ),
++                          ),
++                        ),
++                      ),
++                      const SizedBox(height: 40),
++                      Text(
++                        running ? 'FIRING…  $idx / $total' : 'ARMED — tap to fire',
++                        style: const TextStyle(
++                          color: _neonCyan,
++                          fontSize: 16,
++                          letterSpacing: 2,
++                        ),
++                      ),
++                    ],
++                  );
++                },
++              ),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++}
 diff --git a/lib/widgets/universal_power_screen.dart b/lib/widgets/universal_power_screen.dart
 index a3b9b77..1335009 100644
 --- a/lib/widgets/universal_power_screen.dart
