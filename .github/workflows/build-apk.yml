@@ -10,9 +10,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
+      - name: Install Flutter (exact commit the project builds with)
+        run: |
+          git clone https://github.com/flutter/flutter.git "$HOME/flutter"
+          git -C "$HOME/flutter" checkout 00b0c91f06209d9e4a41f71b7a512d6eb3b9c694
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --version
       - run: git apply remote_rampage.patch
       - run: flutter pub get
       - run: flutter build apk --debug --android-skip-build-dependency-validation
