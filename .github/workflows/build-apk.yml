@@ -14,8 +14,6 @@ jobs:
         with:
           channel: stable
           flutter-version: '3.35.5'
-        with:
-          channel: stable
       - run: git apply remote_rampage.patch
       - run: flutter pub get
       - run: flutter build apk --debug --android-skip-build-dependency-validation
