@@ -17,6 +17,7 @@ jobs:
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter --version
       - run: git apply remote_rampage.patch
+      - run: python3 tools/build_ir_db.py
       - run: flutter pub get
       - run: flutter build apk --debug --android-skip-build-dependency-validation
       - uses: actions/upload-artifact@v4
