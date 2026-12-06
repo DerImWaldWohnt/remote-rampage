@@ -1,5 +1,5 @@
 diff --git a/lib/universal_power/power_code_repository.dart b/lib/universal_power/power_code_repository.dart
-index 665b158..28fb24a 100644
+index 665b158..7343bf3 100644
 --- a/lib/universal_power/power_code_repository.dart
 +++ b/lib/universal_power/power_code_repository.dart
 @@ -84,6 +84,9 @@ class PowerCodeRepository {
@@ -12,7 +12,25 @@ index 665b158..28fb24a 100644
        final int byBrand = (a.brand ?? '').toUpperCase().compareTo((b.brand ?? '').toUpperCase());
        if (byBrand != 0) return byBrand;
        final int byLabel = a.label.toUpperCase().compareTo(b.label.toUpperCase());
-@@ -184,6 +187,9 @@ class PowerCodeRepository {
+@@ -105,8 +108,15 @@ class PowerCodeRepository {
+     int depth = 2,
+   }) async {
+     await db.ensureInitialized();
+-    final brands = await db.listBrands(limit: 2000, offset: 0);
+-    if (brands.isEmpty) return <PowerCode>[];
++    final allBrands = await db.listBrands(limit: 5000, offset: 0);
++    if (allBrands.isEmpty) return <PowerCode>[];
++    final List<String> brands = <String>[...allBrands]
++      ..sort((a, b) {
++        final int pa = _brandPriority(a);
++        final int pb = _brandPriority(b);
++        if (pa != pb) return pa.compareTo(pb);
++        return a.toUpperCase().compareTo(b.toUpperCase());
++      });
+ 
+     final List<PowerCode> codes = <PowerCode>[];
+     final Set<String> seen = <String>{};
+@@ -184,6 +194,9 @@ class PowerCodeRepository {
        final int ra = powerLabelRank(a.label);
        final int rb = powerLabelRank(b.label);
        if (ra != rb) return ra.compareTo(rb);
@@ -22,17 +40,18 @@ index 665b158..28fb24a 100644
        final int byBrand = (a.brand ?? '').toUpperCase().compareTo((b.brand ?? '').toUpperCase());
        if (byBrand != 0) return byBrand;
        final int byLabel = a.label.toUpperCase().compareTo(b.label.toUpperCase());
-@@ -215,6 +221,18 @@ int _maxRankForDepth(int depth, {required bool broadenSearch}) {
+@@ -215,6 +228,19 @@ int _maxRankForDepth(int depth, {required bool broadenSearch}) {
    }
  }
  
 +int _brandPriority(String? brand) {
 +  final String b = (brand ?? '').trim().toLowerCase();
 +  const List<String> popular = <String>[
-+    'samsung', 'lg', 'sony', 'panasonic', 'philips', 'vizio', 'tcl',
-+    'hisense', 'toshiba', 'sharp', 'jvc', 'rca', 'grundig', 'medion',
-+    'telefunken', 'thomson', 'loewe', 'metz', 'pioneer', 'mitsubishi',
-+    'nec', 'akai', 'aoc', 'insignia', 'hitachi', 'sanyo',
++    'philips', 'samsung', 'grundig', 'sony', 'lg', 'panasonic', 'toshiba',
++    'sharp', 'hitachi', 'telefunken', 'thomson', 'jvc', 'sanyo',
++    'loewe opta', 'loewe', 'blaupunkt', 'metz', 'medion', 'nordmende',
++    'saba', 'daewoo', 'orion', 'schneider', 'finlux', 'beko',
++    'vizio', 'hisense', 'tcl', 'akai',
 +  ];
 +  final int i = popular.indexOf(b);
 +  return i < 0 ? popular.length : i;
