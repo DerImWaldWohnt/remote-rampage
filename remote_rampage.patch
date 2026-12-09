@@ -11,79 +11,6 @@ index 2ef2c2d..3ce24dc 100644
          android:name=".CrashReportingApplication"
          android:icon="@mipmap/ic_launcher"
          android:enableOnBackInvokedCallback="true">
-diff --git a/android/app/src/main/res/drawable/rr_icon_background.xml b/android/app/src/main/res/drawable/rr_icon_background.xml
-new file mode 100644
-index 0000000..e702f0d
---- /dev/null
-+++ b/android/app/src/main/res/drawable/rr_icon_background.xml
-@@ -0,0 +1,13 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<vector xmlns:android="http://schemas.android.com/apk/res/android"
-+    android:width="108dp"
-+    android:height="108dp"
-+    android:viewportWidth="108"
-+    android:viewportHeight="108">
-+    <path
-+        android:fillColor="#08060F"
-+        android:pathData="M0,0 h108 v108 h-108 z" />
-+    <path
-+        android:fillColor="#120A1F"
-+        android:pathData="M0,0 h108 v6 h-108 z M0,16 h108 v6 h-108 z M0,32 h108 v6 h-108 z M0,48 h108 v6 h-108 z M0,64 h108 v6 h-108 z M0,80 h108 v6 h-108 z M0,96 h108 v6 h-108 z" />
-+</vector>
-diff --git a/android/app/src/main/res/drawable/rr_icon_foreground.xml b/android/app/src/main/res/drawable/rr_icon_foreground.xml
-new file mode 100644
-index 0000000..41be820
---- /dev/null
-+++ b/android/app/src/main/res/drawable/rr_icon_foreground.xml
-@@ -0,0 +1,26 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<vector xmlns:android="http://schemas.android.com/apk/res/android"
-+    android:width="108dp"
-+    android:height="108dp"
-+    android:viewportWidth="108"
-+    android:viewportHeight="108">
-+    <path
-+        android:strokeColor="#22E0FF"
-+        android:strokeWidth="3"
-+        android:strokeLineCap="square"
-+        android:pathData="M46,40 L40,26 M62,40 L68,26" />
-+    <path
-+        android:fillColor="#22E0FF"
-+        android:pathData="M26,40 h56 v40 h-56 z" />
-+    <path
-+        android:fillColor="#0A0A14"
-+        android:pathData="M30,44 h48 v32 h-48 z" />
-+    <path
-+        android:strokeColor="#FF3B30"
-+        android:strokeWidth="5"
-+        android:strokeLineCap="round"
-+        android:pathData="M40,52 L68,68 M68,52 L40,68" />
-+    <path
-+        android:fillColor="#22E0FF"
-+        android:pathData="M34,80 h8 v5 h-8 z M66,80 h8 v5 h-8 z" />
-+</vector>
-diff --git a/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml b/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-index 1fcb7dc..ac5f06a 100644
---- a/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-+++ b/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-@@ -1,14 +1,6 @@
- <?xml version="1.0" encoding="utf-8"?>
- <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
--  <background android:drawable="@color/ic_launcher_background"/>
--  <foreground>
--      <inset
--          android:drawable="@drawable/ic_launcher_foreground"
--          android:inset="24%" />
--  </foreground>
--  <monochrome>
--      <inset
--          android:drawable="@drawable/ic_launcher_monochrome"
--          android:inset="24%" />
--  </monochrome>
-+  <background android:drawable="@drawable/rr_icon_background"/>
-+  <foreground android:drawable="@drawable/rr_icon_foreground"/>
-+  <monochrome android:drawable="@drawable/rr_icon_foreground"/>
- </adaptive-icon>
 diff --git a/lib/main.dart b/lib/main.dart
 index 82fc185..d920fad 100644
 --- a/lib/main.dart
@@ -182,10 +109,10 @@ index 85f6aea..c0d1ffd 100644
      running = true;
 diff --git a/lib/widgets/rampage_screen.dart b/lib/widgets/rampage_screen.dart
 new file mode 100644
-index 0000000..c33b532
+index 0000000..b4ec661
 --- /dev/null
 +++ b/lib/widgets/rampage_screen.dart
-@@ -0,0 +1,234 @@
+@@ -0,0 +1,244 @@
 +import 'package:flutter/material.dart';
 +import 'package:irblaster_controller/ir_finder/irblaster_db.dart';
 +import 'package:irblaster_controller/universal_power/power_code_repository.dart';
@@ -304,7 +231,17 @@ index 0000000..c33b532
 +      backgroundColor: _bg,
 +      body: Stack(
 +        children: <Widget>[
-+          Positioned.fill(child: Container(color: _bg)),
++          Positioned.fill(
++            child: Image.asset(
++              'assets/bg.png',
++              fit: BoxFit.cover,
++              errorBuilder: (BuildContext c, Object e, StackTrace? s) =>
++                  Container(color: _bg),
++            ),
++          ),
++          Positioned.fill(
++            child: Container(color: Colors.black.withOpacity(0.55)),
++          ),
 +          Positioned.fill(
 +            child: Center(
 +              child: AnimatedBuilder(
@@ -456,3 +393,28 @@ index a3b9b77..1335009 100644
            label: '${_delayMs}ms',
            onChanged: (v) => setState(() => _delayMs = v.round()),
          ),
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 80cb460..7a2eae5 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -75,9 +75,9 @@ flutter_launcher_icons:
+   android: true
+   ios: false
+   min_sdk_android: 21
+-  image_path_android: assets/images/logo.png
+-  adaptive_icon_background: "#FFFFFF"
+-  adaptive_icon_foreground: assets/images/logo.png
++  image_path_android: assets/icon.png
++  adaptive_icon_background: "#08060F"
++  adaptive_icon_foreground: assets/icon.png
+   adaptive_icon_monochrome: assets/images/icon_mono.png
+ 
+ # For information on the generic Dart part of this file, see the
+@@ -94,6 +94,7 @@ flutter:
+ 
+   # To add assets to your application, add an assets section, like this:
+   assets:
++    - assets/bg.png
+     - assets/db/irblaster.sqlite
+     - assets/images/logo.png
+     - assets/ON.png
