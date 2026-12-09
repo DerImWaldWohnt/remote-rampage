@@ -1,3 +1,89 @@
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+index 2ef2c2d..3ce24dc 100644
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -55,7 +55,7 @@
+         android:maxSdkVersion="29" />
+ 
+     <application
+-        android:label="IR Blaster Remote"
++        android:label="Remote Rampage"
+         android:name=".CrashReportingApplication"
+         android:icon="@mipmap/ic_launcher"
+         android:enableOnBackInvokedCallback="true">
+diff --git a/android/app/src/main/res/drawable/rr_icon_background.xml b/android/app/src/main/res/drawable/rr_icon_background.xml
+new file mode 100644
+index 0000000..e702f0d
+--- /dev/null
++++ b/android/app/src/main/res/drawable/rr_icon_background.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="108dp"
++    android:height="108dp"
++    android:viewportWidth="108"
++    android:viewportHeight="108">
++    <path
++        android:fillColor="#08060F"
++        android:pathData="M0,0 h108 v108 h-108 z" />
++    <path
++        android:fillColor="#120A1F"
++        android:pathData="M0,0 h108 v6 h-108 z M0,16 h108 v6 h-108 z M0,32 h108 v6 h-108 z M0,48 h108 v6 h-108 z M0,64 h108 v6 h-108 z M0,80 h108 v6 h-108 z M0,96 h108 v6 h-108 z" />
++</vector>
+diff --git a/android/app/src/main/res/drawable/rr_icon_foreground.xml b/android/app/src/main/res/drawable/rr_icon_foreground.xml
+new file mode 100644
+index 0000000..41be820
+--- /dev/null
++++ b/android/app/src/main/res/drawable/rr_icon_foreground.xml
+@@ -0,0 +1,26 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="108dp"
++    android:height="108dp"
++    android:viewportWidth="108"
++    android:viewportHeight="108">
++    <path
++        android:strokeColor="#22E0FF"
++        android:strokeWidth="3"
++        android:strokeLineCap="square"
++        android:pathData="M46,40 L40,26 M62,40 L68,26" />
++    <path
++        android:fillColor="#22E0FF"
++        android:pathData="M26,40 h56 v40 h-56 z" />
++    <path
++        android:fillColor="#0A0A14"
++        android:pathData="M30,44 h48 v32 h-48 z" />
++    <path
++        android:strokeColor="#FF3B30"
++        android:strokeWidth="5"
++        android:strokeLineCap="round"
++        android:pathData="M40,52 L68,68 M68,52 L40,68" />
++    <path
++        android:fillColor="#22E0FF"
++        android:pathData="M34,80 h8 v5 h-8 z M66,80 h8 v5 h-8 z" />
++</vector>
+diff --git a/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml b/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+index 1fcb7dc..ac5f06a 100644
+--- a/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
++++ b/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+@@ -1,14 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-  <background android:drawable="@color/ic_launcher_background"/>
+-  <foreground>
+-      <inset
+-          android:drawable="@drawable/ic_launcher_foreground"
+-          android:inset="24%" />
+-  </foreground>
+-  <monochrome>
+-      <inset
+-          android:drawable="@drawable/ic_launcher_monochrome"
+-          android:inset="24%" />
+-  </monochrome>
++  <background android:drawable="@drawable/rr_icon_background"/>
++  <foreground android:drawable="@drawable/rr_icon_foreground"/>
++  <monochrome android:drawable="@drawable/rr_icon_foreground"/>
+ </adaptive-icon>
 diff --git a/lib/main.dart b/lib/main.dart
 index 82fc185..d920fad 100644
 --- a/lib/main.dart
@@ -96,10 +182,10 @@ index 85f6aea..c0d1ffd 100644
      running = true;
 diff --git a/lib/widgets/rampage_screen.dart b/lib/widgets/rampage_screen.dart
 new file mode 100644
-index 0000000..ca34046
+index 0000000..c33b532
 --- /dev/null
 +++ b/lib/widgets/rampage_screen.dart
-@@ -0,0 +1,208 @@
+@@ -0,0 +1,234 @@
 +import 'package:flutter/material.dart';
 +import 'package:irblaster_controller/ir_finder/irblaster_db.dart';
 +import 'package:irblaster_controller/universal_power/power_code_repository.dart';
@@ -107,7 +193,7 @@ index 0000000..ca34046
 +import 'package:irblaster_controller/universal_power/universal_power_prefs.dart';
 +import 'package:irblaster_controller/widgets/home_shell.dart';
 +
-+/// REMOTE RAMPAGE: one-button arcade launcher for the blind all-brands
++/// REMOTE RAMPAGE: one-button pixel-art launcher for the blind all-brands
 +/// power sweep. Opens straight to a big FIRE button; the original app
 +/// stays reachable behind the gear icon.
 +class RampageScreen extends StatefulWidget {
@@ -127,6 +213,7 @@ index 0000000..ca34046
 +  static const Color _neonRed = Color(0xFFFF3B30);
 +  static const Color _neonCyan = Color(0xFF22E0FF);
 +  static const Color _amber = Color(0xFFFFDF3D);
++  static const String _mono = 'monospace';
 +
 +  @override
 +  void dispose() {
@@ -176,13 +263,18 @@ index 0000000..ca34046
 +        backgroundColor: const Color(0xFF14121F),
 +        title: const Text(
 +          'REMOTE RAMPAGE',
-+          style: TextStyle(color: _amber, fontWeight: FontWeight.bold),
++          style: TextStyle(
++            color: _amber,
++            fontFamily: _mono,
++            fontWeight: FontWeight.bold,
++            letterSpacing: 2,
++          ),
 +        ),
 +        content: const Text(
 +          'One button. Every TV. Silence.\n\n'
 +          'Based on IR Blaster (org.nslabs.ir_blaster) by iodn\n'
 +          'github.com/iodn/android-ir-blaster',
-+          style: TextStyle(color: Colors.white70),
++          style: TextStyle(color: Colors.white70, fontFamily: _mono),
 +        ),
 +        actions: <Widget>[
 +          TextButton(
@@ -194,16 +286,106 @@ index 0000000..ca34046
 +    );
 +  }
 +
++  TextStyle _titleStyle(Color c) => TextStyle(
++        color: c,
++        fontFamily: _mono,
++        fontSize: 40,
++        fontWeight: FontWeight.bold,
++        letterSpacing: 8,
++        height: 1.1,
++        shadows: const <Shadow>[
++          Shadow(color: Color(0xFF000000), offset: Offset(4, 4), blurRadius: 0),
++        ],
++      );
++
 +  @override
 +  Widget build(BuildContext context) {
 +    return Scaffold(
 +      backgroundColor: _bg,
-+      body: SafeArea(
-+        child: Stack(
-+          children: <Widget>[
-+            Positioned(
-+              top: 8,
-+              right: 8,
++      body: Stack(
++        children: <Widget>[
++          Positioned.fill(child: Container(color: _bg)),
++          Positioned.fill(
++            child: Center(
++              child: AnimatedBuilder(
++                animation: _controller,
++                builder: (BuildContext context, Widget? _) {
++                  final bool running = _controller.running;
++                  final int total = _controller.queue.length;
++                  final int idx = _controller.index.clamp(0, total);
++                  final Color accent = running ? _amber : _neonRed;
++                  return Column(
++                    mainAxisSize: MainAxisSize.min,
++                    children: <Widget>[
++                      Text('REMOTE', style: _titleStyle(_amber)),
++                      Text('RAMPAGE', style: _titleStyle(_neonRed)),
++                      const SizedBox(height: 56),
++                      GestureDetector(
++                        onTap: _busy ? null : _fire,
++                        child: Container(
++                          width: 180,
++                          height: 180,
++                          decoration: BoxDecoration(
++                            color: const Color(0xFF1A0608),
++                            border: Border.all(color: accent, width: 8),
++                            boxShadow: <BoxShadow>[
++                              BoxShadow(
++                                color: accent.withOpacity(0.45),
++                                blurRadius: 24,
++                                spreadRadius: 1,
++                              ),
++                            ],
++                          ),
++                          child: Center(
++                            child: _busy
++                                ? const SizedBox(
++                                    width: 42,
++                                    height: 42,
++                                    child: CircularProgressIndicator(
++                                      color: _neonRed,
++                                      strokeWidth: 5,
++                                    ),
++                                  )
++                                : Text(
++                                    running ? 'STOP' : 'FIRE',
++                                    style: TextStyle(
++                                      color: accent,
++                                      fontFamily: _mono,
++                                      fontSize: 46,
++                                      fontWeight: FontWeight.bold,
++                                      letterSpacing: 4,
++                                    ),
++                                  ),
++                          ),
++                        ),
++                      ),
++                      const SizedBox(height: 44),
++                      Text(
++                        running
++                            ? '>> FIRING  $idx / $total'
++                            : '-- ARMED --',
++                        style: const TextStyle(
++                          color: _neonCyan,
++                          fontFamily: _mono,
++                          fontSize: 16,
++                          letterSpacing: 3,
++                        ),
++                      ),
++                    ],
++                  );
++                },
++              ),
++            ),
++          ),
++          Positioned.fill(
++            child: IgnorePointer(
++              child: CustomPaint(painter: _ScanlinePainter()),
++            ),
++          ),
++          Positioned(
++            top: 8,
++            right: 8,
++            child: SafeArea(
 +              child: Row(
 +                children: <Widget>[
 +                  IconButton(
@@ -219,94 +401,24 @@ index 0000000..ca34046
 +                ],
 +              ),
 +            ),
-+            Center(
-+              child: AnimatedBuilder(
-+                animation: _controller,
-+                builder: (BuildContext context, Widget? _) {
-+                  final bool running = _controller.running;
-+                  final int total = _controller.queue.length;
-+                  final int idx = _controller.index.clamp(0, total);
-+                  return Column(
-+                    mainAxisSize: MainAxisSize.min,
-+                    children: <Widget>[
-+                      const Text(
-+                        'REMOTE',
-+                        style: TextStyle(
-+                          color: _amber,
-+                          fontSize: 40,
-+                          fontWeight: FontWeight.bold,
-+                          letterSpacing: 6,
-+                        ),
-+                      ),
-+                      const Text(
-+                        'RAMPAGE',
-+                        style: TextStyle(
-+                          color: _neonRed,
-+                          fontSize: 40,
-+                          fontWeight: FontWeight.bold,
-+                          letterSpacing: 6,
-+                        ),
-+                      ),
-+                      const SizedBox(height: 48),
-+                      GestureDetector(
-+                        onTap: _busy ? null : _fire,
-+                        child: Container(
-+                          width: 200,
-+                          height: 200,
-+                          decoration: BoxDecoration(
-+                            shape: BoxShape.circle,
-+                            color: running
-+                                ? const Color(0xFF3A0A0A)
-+                                : const Color(0xFF1A0608),
-+                            border: Border.all(
-+                              color: running ? _amber : _neonRed,
-+                              width: 4,
-+                            ),
-+                            boxShadow: <BoxShadow>[
-+                              BoxShadow(
-+                                color: (running ? _amber : _neonRed)
-+                                    .withOpacity(0.5),
-+                                blurRadius: 30,
-+                                spreadRadius: 2,
-+                              ),
-+                            ],
-+                          ),
-+                          child: Center(
-+                            child: _busy
-+                                ? const CircularProgressIndicator(
-+                                    color: _neonRed,
-+                                  )
-+                                : Text(
-+                                    running ? 'STOP' : 'FIRE',
-+                                    style: TextStyle(
-+                                      color: running ? _amber : _neonRed,
-+                                      fontSize: 48,
-+                                      fontWeight: FontWeight.bold,
-+                                      letterSpacing: 4,
-+                                    ),
-+                                  ),
-+                          ),
-+                        ),
-+                      ),
-+                      const SizedBox(height: 40),
-+                      Text(
-+                        running ? 'FIRING…  $idx / $total' : 'ARMED — tap to fire',
-+                        style: const TextStyle(
-+                          color: _neonCyan,
-+                          fontSize: 16,
-+                          letterSpacing: 2,
-+                        ),
-+                      ),
-+                    ],
-+                  );
-+                },
-+              ),
-+            ),
-+          ],
-+        ),
++          ),
++        ],
 +      ),
 +    );
 +  }
++}
++
++class _ScanlinePainter extends CustomPainter {
++  @override
++  void paint(Canvas canvas, Size size) {
++    final Paint paint = Paint()..color = Colors.white.withOpacity(0.04);
++    for (double y = 0; y < size.height; y += 4) {
++      canvas.drawRect(Rect.fromLTWH(0, y, size.width, 2), paint);
++    }
++  }
++
++  @override
++  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 +}
 diff --git a/lib/widgets/universal_power_screen.dart b/lib/widgets/universal_power_screen.dart
 index a3b9b77..1335009 100644
