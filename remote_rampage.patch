@@ -109,10 +109,10 @@ index 85f6aea..c0d1ffd 100644
      running = true;
 diff --git a/lib/widgets/rampage_screen.dart b/lib/widgets/rampage_screen.dart
 new file mode 100644
-index 0000000..b4ec661
+index 0000000..51ff173
 --- /dev/null
 +++ b/lib/widgets/rampage_screen.dart
-@@ -0,0 +1,244 @@
+@@ -0,0 +1,281 @@
 +import 'package:flutter/material.dart';
 +import 'package:irblaster_controller/ir_finder/irblaster_db.dart';
 +import 'package:irblaster_controller/universal_power/power_code_repository.dart';
@@ -120,9 +120,10 @@ index 0000000..b4ec661
 +import 'package:irblaster_controller/universal_power/universal_power_prefs.dart';
 +import 'package:irblaster_controller/widgets/home_shell.dart';
 +
-+/// REMOTE RAMPAGE: one-button pixel-art launcher for the blind all-brands
-+/// power sweep. Opens straight to a big FIRE button; the original app
-+/// stays reachable behind the gear icon.
++/// REMOTE RAMPAGE: one-button arcade launcher for the blind all-brands
++/// power sweep. Opens straight to a big arcade FIRE button over the
++/// custom background. The full original app is reachable from the About
++/// dialog (info icon, top-right).
 +class RampageScreen extends StatefulWidget {
 +  const RampageScreen({super.key});
 +
@@ -140,6 +141,7 @@ index 0000000..b4ec661
 +  static const Color _neonRed = Color(0xFFFF3B30);
 +  static const Color _neonCyan = Color(0xFF22E0FF);
 +  static const Color _amber = Color(0xFFFFDF3D);
++  static const String _retro = 'PressStart2P';
 +  static const String _mono = 'monospace';
 +
 +  @override
@@ -190,20 +192,22 @@ index 0000000..b4ec661
 +        backgroundColor: const Color(0xFF14121F),
 +        title: const Text(
 +          'REMOTE RAMPAGE',
-+          style: TextStyle(
-+            color: _amber,
-+            fontFamily: _mono,
-+            fontWeight: FontWeight.bold,
-+            letterSpacing: 2,
-+          ),
++          style: TextStyle(color: _amber, fontFamily: _retro, fontSize: 14),
 +        ),
 +        content: const Text(
 +          'One button. Every TV. Silence.\n\n'
 +          'Based on IR Blaster (org.nslabs.ir_blaster) by iodn\n'
 +          'github.com/iodn/android-ir-blaster',
-+          style: TextStyle(color: Colors.white70, fontFamily: _mono),
++          style: TextStyle(color: Colors.white70),
 +        ),
 +        actions: <Widget>[
++          TextButton(
++            onPressed: () {
++              Navigator.of(ctx).pop();
++              _openMenu();
++            },
++            child: const Text('Full app', style: TextStyle(color: _neonCyan)),
++          ),
 +          TextButton(
 +            onPressed: () => Navigator.of(ctx).pop(),
 +            child: const Text('OK', style: TextStyle(color: _neonCyan)),
@@ -225,6 +229,81 @@ index 0000000..b4ec661
 +        ],
 +      );
 +
++  Widget _arcadeButton(bool running) {
++    final List<Color> cap = running
++        ? const <Color>[Color(0xFFFFE87A), Color(0xFFE0A000)]
++        : const <Color>[Color(0xFFFF6B61), Color(0xFFB4140C)];
++    final Color glow = running ? _amber : _neonRed;
++    return GestureDetector(
++      onTap: _busy ? null : _fire,
++      child: Container(
++        width: 220,
++        height: 220,
++        decoration: BoxDecoration(
++          shape: BoxShape.circle,
++          color: const Color(0xFF17171F),
++          boxShadow: <BoxShadow>[
++            BoxShadow(
++              color: Colors.black.withOpacity(0.6),
++              blurRadius: 12,
++              offset: const Offset(0, 8),
++            ),
++            BoxShadow(
++              color: glow.withOpacity(0.4),
++              blurRadius: 36,
++              spreadRadius: 2,
++            ),
++          ],
++        ),
++        child: Padding(
++          padding: const EdgeInsets.all(14),
++          child: Container(
++            decoration: BoxDecoration(
++              shape: BoxShape.circle,
++              gradient: LinearGradient(
++                begin: Alignment.topCenter,
++                end: Alignment.bottomCenter,
++                colors: cap,
++              ),
++              border: Border.all(
++                color: Colors.black.withOpacity(0.35),
++                width: 3,
++              ),
++            ),
++            child: Center(
++              child: _busy
++                  ? const SizedBox(
++                      width: 44,
++                      height: 44,
++                      child: CircularProgressIndicator(
++                        color: Colors.white,
++                        strokeWidth: 5,
++                      ),
++                    )
++                  : Text(
++                      running ? 'STOP' : 'FIRE',
++                      textAlign: TextAlign.center,
++                      style: const TextStyle(
++                        fontFamily: _retro,
++                        fontSize: 28,
++                        color: Colors.white,
++                        letterSpacing: 1,
++                        shadows: <Shadow>[
++                          Shadow(
++                            color: Color(0xAA000000),
++                            offset: Offset(2, 2),
++                            blurRadius: 0,
++                          ),
++                        ],
++                      ),
++                    ),
++            ),
++          ),
++        ),
++      ),
++    );
++  }
++
 +  @override
 +  Widget build(BuildContext context) {
 +    return Scaffold(
@@ -240,7 +319,7 @@ index 0000000..b4ec661
 +            ),
 +          ),
 +          Positioned.fill(
-+            child: Container(color: Colors.black.withOpacity(0.55)),
++            child: Container(color: Colors.black.withOpacity(0.45)),
 +          ),
 +          Positioned.fill(
 +            child: Center(
@@ -250,62 +329,29 @@ index 0000000..b4ec661
 +                  final bool running = _controller.running;
 +                  final int total = _controller.queue.length;
 +                  final int idx = _controller.index.clamp(0, total);
-+                  final Color accent = running ? _amber : _neonRed;
 +                  return Column(
 +                    mainAxisSize: MainAxisSize.min,
 +                    children: <Widget>[
 +                      Text('REMOTE', style: _titleStyle(_amber)),
 +                      Text('RAMPAGE', style: _titleStyle(_neonRed)),
-+                      const SizedBox(height: 56),
-+                      GestureDetector(
-+                        onTap: _busy ? null : _fire,
-+                        child: Container(
-+                          width: 180,
-+                          height: 180,
-+                          decoration: BoxDecoration(
-+                            color: const Color(0xFF1A0608),
-+                            border: Border.all(color: accent, width: 8),
-+                            boxShadow: <BoxShadow>[
-+                              BoxShadow(
-+                                color: accent.withOpacity(0.45),
-+                                blurRadius: 24,
-+                                spreadRadius: 1,
-+                              ),
-+                            ],
-+                          ),
-+                          child: Center(
-+                            child: _busy
-+                                ? const SizedBox(
-+                                    width: 42,
-+                                    height: 42,
-+                                    child: CircularProgressIndicator(
-+                                      color: _neonRed,
-+                                      strokeWidth: 5,
-+                                    ),
-+                                  )
-+                                : Text(
-+                                    running ? 'STOP' : 'FIRE',
-+                                    style: TextStyle(
-+                                      color: accent,
-+                                      fontFamily: _mono,
-+                                      fontSize: 46,
-+                                      fontWeight: FontWeight.bold,
-+                                      letterSpacing: 4,
-+                                    ),
-+                                  ),
-+                          ),
-+                        ),
-+                      ),
++                      const SizedBox(height: 48),
++                      _arcadeButton(running),
 +                      const SizedBox(height: 44),
 +                      Text(
-+                        running
-+                            ? '>> FIRING  $idx / $total'
-+                            : '-- ARMED --',
++                        running ? 'FIRING  $idx/$total' : 'ARMED',
++                        textAlign: TextAlign.center,
 +                        style: const TextStyle(
 +                          color: _neonCyan,
-+                          fontFamily: _mono,
-+                          fontSize: 16,
-+                          letterSpacing: 3,
++                          fontFamily: _retro,
++                          fontSize: 13,
++                          letterSpacing: 1,
++                          shadows: <Shadow>[
++                            Shadow(
++                              color: Color(0xAA000000),
++                              offset: Offset(2, 2),
++                              blurRadius: 0,
++                            ),
++                          ],
 +                        ),
 +                      ),
 +                    ],
@@ -323,19 +369,10 @@ index 0000000..b4ec661
 +            top: 8,
 +            right: 8,
 +            child: SafeArea(
-+              child: Row(
-+                children: <Widget>[
-+                  IconButton(
-+                    onPressed: _openAbout,
-+                    icon: const Icon(Icons.info_outline, color: _neonCyan),
-+                    tooltip: 'About',
-+                  ),
-+                  IconButton(
-+                    onPressed: _openMenu,
-+                    icon: const Icon(Icons.settings, color: _neonCyan),
-+                    tooltip: 'Full app',
-+                  ),
-+                ],
++              child: IconButton(
++                onPressed: _openAbout,
++                icon: const Icon(Icons.info_outline, color: _neonCyan),
++                tooltip: 'About',
 +              ),
 +            ),
 +          ),
@@ -394,7 +431,7 @@ index a3b9b77..1335009 100644
            onChanged: (v) => setState(() => _delayMs = v.round()),
          ),
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 80cb460..7a2eae5 100644
+index 80cb460..dc3bb6d 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -75,9 +75,9 @@ flutter_launcher_icons:
@@ -410,8 +447,15 @@ index 80cb460..7a2eae5 100644
    adaptive_icon_monochrome: assets/images/icon_mono.png
  
  # For information on the generic Dart part of this file, see the
-@@ -94,6 +94,7 @@ flutter:
+@@ -92,8 +92,14 @@ flutter:
+   # the material Icons class.
+   uses-material-design: true
  
++  fonts:
++    - family: PressStart2P
++      fonts:
++        - asset: assets/PressStart2P-Regular.ttf
++
    # To add assets to your application, add an assets section, like this:
    assets:
 +    - assets/bg.png
