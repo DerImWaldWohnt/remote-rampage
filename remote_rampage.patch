@@ -109,16 +109,15 @@ index 85f6aea..c0d1ffd 100644
      running = true;
 diff --git a/lib/widgets/rampage_screen.dart b/lib/widgets/rampage_screen.dart
 new file mode 100644
-index 0000000..43e1a66
+index 0000000..55921b6
 --- /dev/null
 +++ b/lib/widgets/rampage_screen.dart
-@@ -0,0 +1,279 @@
+@@ -0,0 +1,265 @@
 +import 'package:flutter/material.dart';
 +import 'package:irblaster_controller/ir_finder/irblaster_db.dart';
 +import 'package:irblaster_controller/universal_power/power_code_repository.dart';
 +import 'package:irblaster_controller/universal_power/universal_power_controller.dart';
 +import 'package:irblaster_controller/universal_power/universal_power_prefs.dart';
-+import 'package:irblaster_controller/widgets/home_shell.dart';
 +
 +/// REMOTE RAMPAGE: one-button arcade launcher for the blind all-brands
 +/// power sweep. Opens straight to a big arcade FIRE button over the
@@ -178,12 +177,6 @@ index 0000000..43e1a66
 +    }
 +  }
 +
-+  void _openMenu() {
-+    Navigator.of(context).push(
-+      MaterialPageRoute<void>(builder: (_) => const HomeShell()),
-+    );
-+  }
-+
 +  void _openAbout() {
 +    showDialog<void>(
 +      context: context,
@@ -200,13 +193,6 @@ index 0000000..43e1a66
 +          style: TextStyle(color: Colors.white70),
 +        ),
 +        actions: <Widget>[
-+          TextButton(
-+            onPressed: () {
-+              Navigator.of(ctx).pop();
-+              _openMenu();
-+            },
-+            child: const Text('Full app', style: TextStyle(color: _neonCyan)),
-+          ),
 +          TextButton(
 +            onPressed: () => Navigator.of(ctx).pop(),
 +            child: const Text('OK', style: TextStyle(color: _neonCyan)),
